@@ -1,7 +1,15 @@
 {
   "schedule": {
     "frequency": "daily",
-    "days": [0, 1, 2, 3, 4, 5, 6],
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "send_time": "07:30",
     "timezone": "Asia/Taipei",
     "paused": false,
@@ -81,8 +89,16 @@
     "show_daily_expression": true
   },
   "filters": {
-    "watchlist": ["AI", "Taiwan", "Nvidia"],
-    "mute_keywords": ["Cyber Monday", "Black Friday", "gift guide"]
+    "watchlist": [
+      "AI",
+      "Taiwan",
+      "Nvidia"
+    ],
+    "mute_keywords": [
+      "Cyber Monday",
+      "Black Friday",
+      "gift guide"
+    ]
   },
   "appearance": {
     "theme": "classic_slate",
