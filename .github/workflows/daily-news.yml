@@ -1,0 +1,35 @@
+name: Daily English News Digest
+
+on:
+  schedule:
+    # Check every 30 minutes and send only when config.json schedule matches
+    - cron: "0,30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch news and send Gmail digest
+        env:
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: "465"
+          SMTP_USER: ${{ secrets.GMAIL_ADDRESS }}
+          SMTP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO || secrets.GMAIL_ADDRESS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SETTINGS_URL: https://lin922830.github.io/daily-english-news/
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 digest.py --check-schedule --send
+          else
+            python3 digest.py --send
+          fi

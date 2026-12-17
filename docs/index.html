@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Morning Dispatch — Manage Preferences</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --card-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --primary-fg: #ffffff;
+      --accent: #0f766e;
+      --accent-soft: #ecfdf5;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --card-subtle: #1e293b;
+        --border: #263248;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #38bdf8;
+        --primary-fg: #082f49;
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.12);
+        --warn-bg: rgba(245, 158, 11, 0.15);
+        --warn-text: #fcd34d;
+        --danger: #f87171;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 920px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-weight: 700; font-size: 18px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .status-pill {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn-text); }
+    main {
+      max-width: 920px; margin: 0 auto;
+      padding: 18px 16px 104px 16px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .card-head {
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .card-head p { margin: 3px 0 0 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--card-subtle); border: 1px solid var(--border); color: var(--text);
+    }
+    .label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .grid-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .topic-chip {
+      text-align: left; padding: 10px 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card-subtle);
+      color: var(--text); cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
+    }
+    .topic-chip.active {
+      border-color: var(--primary); background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 4px; flex-shrink: 0; }
+    .topic-name { font-size: 12px; font-weight: 700; }
+    .topic-zh { font-size: 12px; color: var(--muted); }
+    .active-cat-card {
+      padding: 12px 14px; border-radius: 11px;
+      background: var(--card-subtle); border: 1px solid var(--border); margin-top: 8px;
+    }
+    .active-cat-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .source-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+    .src-pill {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--primary);
+      background: var(--accent-soft); color: var(--text); cursor: pointer;
+    }
+    .src-pill.off { border-color: var(--border); background: var(--card); color: var(--muted); text-decoration: line-through; opacity: 0.7; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .opt-card {
+      text-align: left; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card-subtle); color: var(--text); cursor: pointer;
+    }
+    .opt-card.active {
+      border-color: var(--primary); background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .opt-title { font-size: 13px; font-weight: 700; }
+    .opt-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .row-box {
+      padding: 12px 14px; border-radius: 11px;
+      background: var(--card-subtle); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    input[type="text"], input[type="url"], input[type="password"], input[type="date"], select {
+      width: 100%; padding: 8px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 13px; font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-danger { color: var(--danger); }
+    .toggle {
+      position: relative; width: 44px; height: 24px; border-radius: 999px;
+      background: var(--border); border: none; cursor: pointer; flex-shrink: 0; transition: background 0.18s;
+    }
+    .toggle.on { background: var(--primary); }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 999px;
+      background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.18s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+    .day-btn {
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-btn.on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .tag button { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0; line-height: 1; }
+    .flex-row { display: flex; gap: 8px; align-items: center; }
+    .flex-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .swatches { display: flex; gap: 5px; margin-bottom: 6px; }
+    .swatch { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
+    .action-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .action-bar-inner {
+      max-width: 920px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #loading-screen { max-width: 920px; margin: 60px auto; text-align: center; color: var(--muted); }
+    #toast {
+      position: fixed; top: 72px; right: 16px; z-index: 50;
+      padding: 11px 16px; border-radius: 11px;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+      font-size: 13px; font-weight: 600; max-width: 360px; display: none;
+    }
+    a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-title">The Morning Dispatch</div>
+          <div id="header-sub" class="brand-sub">GitHub Actions + GitHub Pages 版</div>
+        </div>
+      </div>
+      <div id="token-pill" class="status-pill warn">尚未連線儲存金鑰</div>
+    </div>
+  </header>
+
+  <div id="loading-screen">正在從 GitHub 載入你的設定檔...</div>
+
+  <main id="app" style="display:none;">
+    <!-- 0. GITHUB TOKEN CONNECTION -->
+    <section class="card" id="token-card">
+      <div class="card-head">
+        <div>
+          <h2>🔑 裝置授權連線（每台瀏覽器只需貼一次）</h2>
+          <p>為了讓這個網頁直接幫你把設定存回 <code>lin922830/daily-english-news</code> 並觸發寄信，請貼入一組僅限此 Repo 的 Fine-grained Token（只會存在你自己的瀏覽器裡）。</p>
+        </div>
+        <a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="font-size:12px;">前往建立 Token &rarr;</a>
+      </div>
+      <div class="flex-row">
+        <input id="gh-token-input" type="password" placeholder="貼上 github_pat_...（權限只需 daily-english-news 的 Contents & Actions: Read and write）" />
+        <button type="button" class="btn btn-primary" onclick="saveToken()" style="flex-shrink:0;">連線</button>
+        <button id="btn-clear-token" type="button" class="btn btn-sm btn-danger" onclick="clearToken()" style="display:none;flex-shrink:0;">清除</button>
+      </div>
+    </section>
+
+    <!-- 1. TOPICS & SOURCES -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>1. 新聞主題（12 大範疇）、排序與外媒來源</h2>
+          <p>點選主題膠囊即可開關；下方可調整顯示順序（↑ ↓）與細部媒體來源。</p>
+        </div>
+        <span id="cat-count-badge" class="badge"></span>
+      </div>
+
+      <div class="label">點選切換想看的主題：</div>
+      <div id="topic-grid" class="grid-topics"></div>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="label">已啟用主題的顯示順序與外媒開關：</div>
+        <div id="active-cats"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="label">➕ 自訂新增 RSS 來源（選填）</div>
+        <div class="grid-3">
+          <input id="cf-name" type="text" placeholder="媒體名稱（例：The Economist）" />
+          <select id="cf-cat"></select>
+          <input id="cf-url" type="url" placeholder="RSS 網址（https://.../rss.xml）" />
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-sm" onclick="addCustomFeed()">加入自訂來源</button>
+        </div>
+        <div id="cf-list" class="tag-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. SUMMARY LENGTH & AI -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>2. 摘要長度、篇數與 AI 引擎</h2>
+          <p>調整每天的閱讀份量；若在 GitHub Secrets 填入免費 <code>GEMINI_API_KEY</code> 即可啟用 AI 智慧改寫與重點總覽。</p>
+        </div>
+        <span id="read-est-badge" class="badge"></span>
+      </div>
+
+      <div class="label">摘要詳細程度</div>
+      <div id="length-grid" class="grid-3"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="row-box" style="display:block;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span class="label" style="margin:0;">每個分類顯示篇數</span>
+            <strong id="articles-val" style="font-size:13px;"></strong>
+          </div>
+          <input id="articles-slider" type="range" min="1" max="6" value="3" oninput="onSlider(this.value)" />
+          <div style="display:flex; justify-content:space-between;" class="muted">
+            <span>1 篇（極速）</span><span>3 篇（推薦）</span><span>6 篇（深度）</span>
+          </div>
+        </div>
+
+        <div class="row-box">
+          <div style="flex:1; min-width:180px;">
+            <div class="label" style="margin:0;">頂部 30 秒重點總覽</div>
+            <div class="muted">Today at a Glance（啟用 AI 時升級為 Morning Executive Brief）</div>
+          </div>
+          <button id="tog-top-brief" type="button" class="toggle" onclick="togglePath('content','show_top_brief')"></button>
+        </div>
+      </div>
+
+      <div class="row-box" style="margin-top:12px;">
+        <div style="flex:1; min-width:220px;">
+          <div class="label" style="margin:0;">✨ 免費 Gemini AI 增強（需於 GitHub Repo Secrets 設定 <code>GEMINI_API_KEY</code>）</div>
+          <div class="muted">開啟後若已設定 Secrets，自動產出重點總覽、Why it matters、單字與中文對照；未設定時自動降級純 RSS。</div>
+        </div>
+        <div class="flex-row">
+          <select id="sel-level" style="width:auto;" onchange="setPath('learning','english_level',this.value)">
+            <option value="original">Newsroom Original</option>
+            <option value="b1_b2">Clear B1–B2</option>
+            <option value="c1_exec">Executive C1</option>
+          </select>
+          <button id="tog-ai" type="button" class="toggle" onclick="togglePath('ai','enabled')"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCHEDULE & DELIVERY -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>3. 寄送頻率、時間與休假暫停</h2>
+          <p>GitHub Actions 每 30 分鐘自動對照這裡的時間與星期，改完儲存就會套用。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="label">寄送頻率</div>
+          <div id="freq-row" class="flex-wrap" style="margin-bottom:10px;"></div>
+          <div class="muted" style="margin-bottom:6px;">每週寄送星期（可點選自訂）：</div>
+          <div id="days-row" class="flex-wrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="label">寄送時間</label>
+            <select id="sel-time" onchange="setPath('schedule','send_time',this.value)"></select>
+          </div>
+          <div>
+            <label class="label">時區</label>
+            <select id="sel-tz" onchange="setPath('schedule','timezone',this.value)">
+              <option value="Asia/Taipei">台北 (UTC+8)</option>
+              <option value="Asia/Tokyo">東京 (UTC+9)</option>
+              <option value="America/Los_Angeles">美西 (PT)</option>
+              <option value="America/New_York">美東 (ET)</option>
+              <option value="Europe/London">倫敦 (UK)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="row-box">
+          <div style="flex:1; min-width:170px;">
+            <div class="label" style="margin:0;">☕ 週末深度閱讀模式</div>
+            <div class="muted">週六、週日自動切換為深度重點版（In-Depth）</div>
+          </div>
+          <button id="tog-weekend" type="button" class="toggle" onclick="togglePath('schedule','weekend_deep_dive')"></button>
+        </div>
+
+        <div class="row-box">
+          <div style="flex:1; min-width:170px;">
+            <div class="label" style="margin:0;">⏸️ 休假暫停寄送</div>
+            <div class="muted">可填自動恢復日期（留空則手動恢復）</div>
+          </div>
+          <div class="flex-row">
+            <input id="inp-pause-until" type="date" style="width:140px;" onchange="setPath('schedule','pause_until',this.value)" />
+            <button id="tog-pause" type="button" class="toggle" onclick="togglePath('schedule','paused')"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LANGUAGE & LEARNING -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>4. 語言格式與英文學習輔助</h2>
+          <p>純英文沉浸閱讀免設任何 AI Key；「附單字」與「英中對照」搭配免費 <code>GEMINI_API_KEY</code> 啟用。</p>
+        </div>
+      </div>
+
+      <div id="lang-grid" class="grid-3"></div>
+
+      <div class="row-box" style="margin-top:12px;">
+        <div style="flex:1; min-width:200px;">
+          <div class="label" style="margin:0;">💬 信尾附「今日新聞道地片語」（Daily Newsroom Expression）</div>
+          <div class="muted">搭配 Gemini AI 時，每天從當日新聞抽出 1 個實用英文片語與例句</div>
+        </div>
+        <button id="tog-expr" type="button" class="toggle" onclick="togglePath('learning','show_daily_expression')"></button>
+      </div>
+    </section>
+
+    <!-- 5. FILTERS & APPEARANCE -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>5. 智慧關鍵字過濾與信件外觀</h2>
+          <p>必追關鍵字命中時會標註 ★ 並置頂；屏蔽詞則自動隱藏相關新聞。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="row-box" style="display:block;">
+          <div class="label">⭐ 特別關注關鍵字（Watchlist）</div>
+          <div class="flex-row">
+            <input id="inp-watch" type="text" placeholder="例：TSMC、AI、Fed..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag('watchlist','inp-watch');}" />
+            <button type="button" class="btn btn-sm" onclick="addTag('watchlist','inp-watch')">新增</button>
+          </div>
+          <div id="tags-watch" class="tag-list"></div>
+        </div>
+
+        <div class="row-box" style="display:block;">
+          <div class="label">🚫 屏蔽關鍵字（Mute）</div>
+          <div class="flex-row">
+            <input id="inp-mute" type="text" placeholder="例：Cyber Monday、crypto..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag('mute_keywords','inp-mute');}" />
+            <button type="button" class="btn btn-sm" onclick="addTag('mute_keywords','inp-mute')">新增</button>
+          </div>
+          <div id="tags-mute" class="tag-list"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="label">Email 視覺風格主題</div>
+        <div id="theme-grid" class="grid-4"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="label">內文字體大小</div>
+        <div id="font-row" class="flex-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="action-bar" class="action-bar" style="display:none;">
+    <div class="action-bar-inner">
+      <a class="link" href="https://github.com/lin922830/daily-english-news/actions" target="_blank" style="font-size:12px;">查看 Actions 執行紀錄 &rarr;</a>
+      <div class="flex-wrap">
+        <button id="btn-test" type="button" class="btn btn-accent" onclick="onSaveAndSendTest()">📨 儲存並立即寄送測試信</button>
+        <button id="btn-save" type="button" class="btn btn-primary" onclick="onSave()">💾 儲存設定到 GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const OWNER = "lin922830";
+    const REPO = "daily-english-news";
+    const WORKFLOW_FILE = "daily-news.yml";
+    const TOKEN_KEY = "morning_dispatch_gh_pat_v1";
+
+    const CATEGORIES_META = [
+      { key: "taiwan", label: "Taiwan Headlines", zhLabel: "台灣英文頭條", accent: "#0f766e", sources: ["Focus Taiwan", "Taipei Times"] },
+      { key: "world", label: "World News", zhLabel: "國際綜合", accent: "#1d4ed8", sources: ["BBC World", "New York Times", "The Guardian"] },
+      { key: "asia", label: "Asia-Pacific", zhLabel: "亞太與東亞", accent: "#0369a1", sources: ["BBC Asia", "The Guardian Asia", "New York Times Asia"] },
+      { key: "tech", label: "Tech & AI", zhLabel: "科技與 AI", accent: "#6d28d9", sources: ["BBC Tech", "The Guardian Tech", "MIT Tech Review", "Ars Technica"] },
+      { key: "business", label: "Business & Finance", zhLabel: "財經與商業", accent: "#b45309", sources: ["Financial Times", "CNBC Finance", "BBC Business", "New York Times Business"] },
+      { key: "markets", label: "Markets & Investing", zhLabel: "股市與投資", accent: "#c2410c", sources: ["CNBC Markets", "CNBC Investing"] },
+      { key: "startups", label: "Startups & Digital", zhLabel: "新創與開發者", accent: "#4338ca", sources: ["Wired Business", "Hacker News"] },
+      { key: "science", label: "Science & Space", zhLabel: "科學與太空", accent: "#047857", sources: ["ScienceDaily", "BBC Science", "NASA"] },
+      { key: "health", label: "Health & Longevity", zhLabel: "健康與醫學", accent: "#be123c", sources: ["BBC Health", "New York Times Health", "ScienceDaily Health"] },
+      { key: "climate", label: "Climate & Energy", zhLabel: "氣候與能源", accent: "#15803d", sources: ["The Guardian Environment", "New York Times Climate"] },
+      { key: "culture", label: "Culture & Travel", zhLabel: "文化、藝文與旅遊", accent: "#a21caf", sources: ["BBC Entertainment", "The Guardian Culture", "New York Times Travel"] },
+      { key: "sports", label: "Sports", zhLabel: "國際體育", accent: "#dc2626", sources: ["BBC Sport", "The Guardian Sport"] }
+    ];
+
+    const THEMES = {
+      classic_slate: { name: "Classic Slate", desc: "典雅深藍報紙風", swatch: ["#0f172a", "#f8fafc", "#1d4ed8"] },
+      warm_paper: { name: "Warm FT Paper", desc: "金融時報暖紙風", swatch: ["#4a1d1f", "#fffaf3", "#b45309"] },
+      minimalist: { name: "Minimalist Ink", desc: "極簡純白黑白風", swatch: ["#18181b", "#ffffff", "#52525b"] },
+      forest_ink: { name: "Forest Editorial", desc: "沉穩墨綠知性風", swatch: ["#11352b", "#f4f9f6", "#0f766e"] }
+    };
+
+    let config = null;
+    let configSha = "";
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function showToast(msg, ms = 3800) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; }, ms);
+    }
+
+    function getToken() {
+      return (localStorage.getItem(TOKEN_KEY) || "").trim();
+    }
+
+    function saveToken() {
+      const val = document.getElementById("gh-token-input").value.trim();
+      if (!val) { showToast("請貼入 GitHub Token"); return; }
+      localStorage.setItem(TOKEN_KEY, val);
+      document.getElementById("gh-token-input").value = "";
+      updateTokenUI();
+      showToast("✅ 已在本機瀏覽器儲存連線金鑰");
+    }
+
+    function clearToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      updateTokenUI();
+      showToast("已清除本機瀏覽器的連線金鑰");
+    }
+
+    function updateTokenUI() {
+      const has = !!getToken();
+      const pill = document.getElementById("token-pill");
+      pill.textContent = has ? "✓ 已連線 GitHub" : "尚未連線儲存金鑰";
+      pill.className = "status-pill" + (has ? "" : " warn");
+      document.getElementById("btn-clear-token").style.display = has ? "inline-flex" : "none";
+    }
+
+    function initSelectOptions() {
+      document.getElementById("cf-cat").innerHTML = CATEGORIES_META.map(c =>
+        `<option value="${esc(c.key)}">歸類：${esc(c.label)}（${esc(c.zhLabel)}）</option>`
+      ).join("");
+      const selTime = document.getElementById("sel-time");
+      if (selTime.options.length === 0) {
+        for (let h = 6; h <= 23; h++) {
+          ["00", "30"].forEach(m => {
+            const v = `${String(h).padStart(2, "0")}:${m}`;
+            const o = document.createElement("option");
+            o.value = v; o.textContent = v;
+            selTime.appendChild(o);
+          });
+        }
+      }
+    }
+
+    function getMeta(key) {
+      return CATEGORIES_META.find(c => c.key === key);
+    }
+
+    function render() {
+      updateTokenUI();
+      const enabledKeys = config.content.category_order.filter(k => !!config.content.enabled_categories[k]);
+      const estStories = enabledKeys.length * Number(config.content.articles_per_category || 3);
+      const estMins = Math.max(2, Math.round(estStories * 0.25));
+
+      document.getElementById("header-sub").textContent =
+        config.schedule.paused ? "⏸️ 休假暫停中" : `⏰ ${config.schedule.send_time} (${config.schedule.timezone})`;
+      document.getElementById("cat-count-badge").textContent = `已選 ${enabledKeys.length} / ${CATEGORIES_META.length} 個主題`;
+      document.getElementById("read-est-badge").textContent = `約 ${estStories} 篇 · ~${estMins} 分鐘`;
+
+      document.getElementById("topic-grid").innerHTML = CATEGORIES_META.map(c => {
+        const on = !!config.content.enabled_categories[c.key];
+        return `<button type="button" class="topic-chip${on ? " active" : ""}" onclick="toggleCat('${c.key}')">
+          <span class="dot" style="background:${c.accent}"></span>
+          <div><div class="topic-name">${on ? "✓ " : ""}${esc(c.label)}</div>
+          <div class="topic-zh">${esc(c.zhLabel)}</div></div></button>`;
+      }).join("");
+
+      const activeEl = document.getElementById("active-cats");
+      if (enabledKeys.length === 0) {
+        activeEl.innerHTML = `<div class="row-box muted">請先從上方點選至少 1 個主題。</div>`;
+      } else {
+        activeEl.innerHTML = enabledKeys.map((key, idx) => {
+          const m = getMeta(key);
+          if (!m) return "";
+          const srcHtml = m.sources.map(s => {
+            const on = config.content.enabled_sources[s] !== false;
+            return `<button type="button" class="src-pill${on ? "" : " off"}" onclick="toggleSrc('${esc(s).replace(/'/g, "\\'")}')">${on ? "✓ " : ""}${esc(s)}</button>`;
+          }).join("");
+          return `<div class="active-cat-card">
+            <div class="active-cat-top">
+              <div class="flex-row"><strong class="muted">#${idx + 1}</strong><span class="dot" style="margin:0;background:${m.accent}"></span>
+              <strong>${esc(m.label)}</strong><span class="muted">· ${esc(m.zhLabel)}</span></div>
+              <div class="flex-row">
+                <button type="button" class="btn btn-sm" ${idx === 0 ? "disabled" : ""} onclick="moveCat('${key}',-1)">↑</button>
+                <button type="button" class="btn btn-sm" ${idx === enabledKeys.length - 1 ? "disabled" : ""} onclick="moveCat('${key}',1)">↓</button>
+                <button type="button" class="btn btn-sm" onclick="toggleCat('${key}')">✕</button>
+              </div>
+            </div>
+            <div class="source-row"><span class="muted">來源：</span>${srcHtml}</div>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("cf-list").innerHTML = (config.content.custom_feeds || []).map((cf, i) =>
+        `<span class="tag">${esc(cf.name)} <span class="muted">(${esc(cf.category)})</span><button type="button" onclick="removeCustomFeed(${i})">&times;</button></span>`
+      ).join("");
+
+      const lengths = [
+        { k: "brief", t: "Ultra-Brief（一句話快讀）", d: "每篇精簡 1 句核心重點" },
+        { k: "standard", t: "Standard（標準 2–3 句）", d: "完整新聞導言，節奏最平衡" },
+        { k: "indepth", t: "In-Depth（深度 + Why it matters）", d: "詳細摘要加背景重點解析" }
+      ];
+      document.getElementById("length-grid").innerHTML = lengths.map(l =>
+        `<button type="button" class="opt-card${config.content.summary_length === l.k ? " active" : ""}" onclick="setPath('content','summary_length','${l.k}')">
+          <div class="opt-title">${l.t}</div><div class="opt-desc">${l.d}</div></button>`
+      ).join("");
+
+      document.getElementById("articles-slider").value = config.content.articles_per_category;
+      document.getElementById("articles-val").textContent = `${config.content.articles_per_category} 篇 / 分類`;
+      setToggle("tog-top-brief", config.content.show_top_brief);
+      setToggle("tog-ai", config.ai.enabled);
+      document.getElementById("sel-level").value = config.learning.english_level;
+
+      const freqs = [
+        { k: "daily", l: "每天 (Daily)" },
+        { k: "weekdays", l: "僅平日 (Mon–Fri)" },
+        { k: "custom", l: "自訂星期幾" }
+      ];
+      document.getElementById("freq-row").innerHTML = freqs.map(f =>
+        `<button type="button" class="btn btn-sm${config.schedule.frequency === f.k ? " btn-primary" : ""}" onclick="setFreq('${f.k}')">${f.l}</button>`
+      ).join("");
+
+      const dayNames = ["日", "一", "二", "三", "四", "五", "六"];
+      document.getElementById("days-row").innerHTML = dayNames.map((d, idx) => {
+        const on = (config.schedule.days || []).includes(idx);
+        return `<button type="button" class="day-btn${on ? " on" : ""}" onclick="toggleDay(${idx})">${d}</button>`;
+      }).join("");
+
+      document.getElementById("sel-time").value = config.schedule.send_time || "07:30";
+      document.getElementById("sel-tz").value = config.schedule.timezone || "Asia/Taipei";
+      document.getElementById("inp-pause-until").value = config.schedule.pause_until || "";
+      setToggle("tog-weekend", config.schedule.weekend_deep_dive);
+      setToggle("tog-pause", config.schedule.paused);
+
+      const langs = [
+        { k: "pure_english", t: "Pure English（純英文）", d: "100% 沉浸式英文閱讀" },
+        { k: "english_vocab", t: "English + Vocabulary", d: "純英文＋每篇 2 個新聞單字（需 GEMINI_API_KEY）" },
+        { k: "bilingual", t: "Bilingual（英中對照）", d: "英文摘要＋繁體中文重點（需 GEMINI_API_KEY）" }
+      ];
+      document.getElementById("lang-grid").innerHTML = langs.map(l =>
+        `<button type="button" class="opt-card${config.learning.language_mode === l.k ? " active" : ""}" onclick="setPath('learning','language_mode','${l.k}')">
+          <div class="opt-title">${l.t}</div><div class="opt-desc">${l.d}</div></button>`
+      ).join("");
+      setToggle("tog-expr", config.learning.show_daily_expression);
+
+      document.getElementById("tags-watch").innerHTML = (config.filters.watchlist || []).map((kw, i) =>
+        `<span class="tag">★ ${esc(kw)}<button type="button" onclick="removeTag('watchlist',${i})">&times;</button></span>`
+      ).join("");
+      document.getElementById("tags-mute").innerHTML = (config.filters.mute_keywords || []).map((kw, i) =>
+        `<span class="tag">✕ ${esc(kw)}<button type="button" onclick="removeTag('mute_keywords',${i})">&times;</button></span>`
+      ).join("");
+
+      document.getElementById("theme-grid").innerHTML = Object.keys(THEMES).map(k => {
+        const th = THEMES[k];
+        return `<button type="button" class="opt-card${config.appearance.theme === k ? " active" : ""}" onclick="setPath('appearance','theme','${k}')">
+          <div class="swatches">${th.swatch.map(c => `<span class="swatch" style="background:${c}"></span>`).join("")}</div>
+          <div class="opt-title">${esc(th.name)}</div><div class="opt-desc">${esc(th.desc)}</div></button>`;
+      }).join("");
+
+      document.getElementById("font-row").innerHTML = [
+        { v: "13", l: "精巧 13px" },
+        { v: "14", l: "標準 14px" },
+        { v: "16", l: "大字好讀 16px" }
+      ].map(f =>
+        `<button type="button" class="btn btn-sm${String(config.appearance.font_size) === f.v ? " btn-primary" : ""}" onclick="setPath('appearance','font_size','${f.v}')">${f.l}</button>`
+      ).join("");
+    }
+
+    function setToggle(id, on) {
+      const el = document.getElementById(id);
+      if (el) el.className = "toggle" + (on ? " on" : "");
+    }
+    function toggleCat(key) { config.content.enabled_categories[key] = !config.content.enabled_categories[key]; render(); }
+    function moveCat(key, delta) {
+      const enabled = config.content.category_order.filter(k => !!config.content.enabled_categories[k]);
+      const pos = enabled.indexOf(key);
+      const target = pos + delta;
+      if (pos < 0 || target < 0 || target >= enabled.length) return;
+      const other = enabled[target];
+      const arr = config.content.category_order;
+      const i = arr.indexOf(key), j = arr.indexOf(other);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      render();
+    }
+    function toggleSrc(name) { config.content.enabled_sources[name] = config.content.enabled_sources[name] === false ? true : false; render(); }
+    function addCustomFeed() {
+      const name = document.getElementById("cf-name").value.trim();
+      const cat = document.getElementById("cf-cat").value;
+      const url = document.getElementById("cf-url").value.trim();
+      if (!name || !url.startsWith("http")) { showToast("請輸入來源名稱與 https:// 開頭的 RSS 網址"); return; }
+      config.content.custom_feeds.push({ name, category: cat, url });
+      config.content.enabled_categories[cat] = true;
+      document.getElementById("cf-name").value = "";
+      document.getElementById("cf-url").value = "";
+      render();
+    }
+    function removeCustomFeed(i) { config.content.custom_feeds.splice(i, 1); render(); }
+    function onSlider(v) { config.content.articles_per_category = parseInt(v, 10); render(); }
+    function togglePath(sec, key) { config[sec][key] = !config[sec][key]; render(); }
+    function setPath(sec, key, val) { config[sec][key] = val; render(); }
+    function setFreq(f) {
+      config.schedule.frequency = f;
+      if (f === "daily") config.schedule.days = [0, 1, 2, 3, 4, 5, 6];
+      if (f === "weekdays") config.schedule.days = [1, 2, 3, 4, 5];
+      render();
+    }
+    function toggleDay(d) {
+      const arr = config.schedule.days || [];
+      const i = arr.indexOf(d);
+      if (i >= 0) arr.splice(i, 1); else arr.push(d);
+      arr.sort();
+      if (arr.length === 7) config.schedule.frequency = "daily";
+      else if (arr.length === 5 && !arr.includes(0) && !arr.includes(6)) config.schedule.frequency = "weekdays";
+      else config.schedule.frequency = "custom";
+      render();
+    }
+    function addTag(field, inputId) {
+      const el = document.getElementById(inputId);
+      const v = el.value.trim();
+      if (!v) return;
+      if (!(config.filters[field] || []).some(x => x.toLowerCase() === v.toLowerCase())) {
+        config.filters[field].push(v);
+      }
+      el.value = "";
+      render();
+    }
+    function removeTag(field, i) { config.filters[field].splice(i, 1); render(); }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchRemoteConfig() {
+      const headers = { "Accept": "application/vnd.github+json" };
+      const tok = getToken();
+      if (tok) headers["Authorization"] = `Bearer ${tok}`;
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json?t=${Date.now()}`, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      configSha = data.sha;
+      config = JSON.parse(fromBase64Utf8(data.content));
+    }
+
+    async function commitConfigToGitHub() {
+      const tok = getToken();
+      if (!tok) {
+        document.getElementById("token-card").scrollIntoView({ behavior: "smooth" });
+        showToast("⚠️ 請先在上方貼入你的 GitHub Token 並按「連線」", 5000);
+        return false;
+      }
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${tok}`,
+        "Content-Type": "application/json"
+      };
+      // Refresh latest SHA to avoid conflicts
+      const headRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json?t=${Date.now()}`, { headers });
+      if (headRes.ok) {
+        const headData = await headRes.json();
+        configSha = headData.sha;
+      }
+      const payload = {
+        message: "Update preferences from Morning Dispatch Settings",
+        content: toBase64Utf8(JSON.stringify(config, null, 2) + "\n"),
+        sha: configSha
+      };
+      const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(payload)
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${putRes.status}`);
+      }
+      const putData = await putRes.json();
+      configSha = putData.content.sha;
+      return true;
+    }
+
+    async function onSave() {
+      const btn = document.getElementById("btn-save");
+      btn.disabled = true;
+      try {
+        const ok = await commitConfigToGitHub();
+        if (ok) showToast("✅ 設定已儲存回 GitHub！下次排程將自動套用");
+      } catch (e) {
+        showToast("❌ 儲存失敗：" + e.message, 6000);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function onSaveAndSendTest() {
+      const btn = document.getElementById("btn-test");
+      btn.disabled = true;
+      try {
+        const ok = await commitConfigToGitHub();
+        if (!ok) return;
+        const tok = getToken();
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${tok}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ ref: "main" })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        showToast("📨 已儲存設定並觸發寄信！約 15–25 秒後請檢查 Gmail 收件匣", 6500);
+      } catch (e) {
+        showToast("❌ 觸發寄信失敗：" + e.message, 6000);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (async function boot() {
+      try {
+        await fetchRemoteConfig();
+        initSelectOptions();
+        render();
+        document.getElementById("loading-screen").style.display = "none";
+        document.getElementById("app").style.display = "flex";
+        document.getElementById("action-bar").style.display = "block";
+      } catch (e) {
+        document.getElementById("loading-screen").textContent = "載入設定失敗：" + e.message;
+      }
+    })();
+  </script>
+</body>
+</html>

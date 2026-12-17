@@ -1,0 +1,96 @@
+{
+  "schedule": {
+    "frequency": "daily",
+    "days": [0, 1, 2, 3, 4, 5, 6],
+    "send_time": "07:30",
+    "timezone": "Asia/Taipei",
+    "paused": false,
+    "pause_until": "",
+    "weekend_deep_dive": false
+  },
+  "content": {
+    "category_order": [
+      "taiwan",
+      "world",
+      "asia",
+      "tech",
+      "business",
+      "markets",
+      "startups",
+      "science",
+      "health",
+      "climate",
+      "culture",
+      "sports"
+    ],
+    "enabled_categories": {
+      "taiwan": true,
+      "world": true,
+      "asia": false,
+      "tech": true,
+      "business": true,
+      "markets": false,
+      "startups": false,
+      "science": false,
+      "health": false,
+      "climate": false,
+      "culture": false,
+      "sports": false
+    },
+    "enabled_sources": {
+      "Focus Taiwan": true,
+      "Taipei Times": true,
+      "BBC World": true,
+      "New York Times": true,
+      "The Guardian": true,
+      "BBC Asia": true,
+      "The Guardian Asia": true,
+      "BBC Tech": true,
+      "The Guardian Tech": true,
+      "MIT Tech Review": true,
+      "Ars Technica": true,
+      "Financial Times": true,
+      "CNBC Finance": true,
+      "BBC Business": true,
+      "CNBC Markets": true,
+      "CNBC Investing": true,
+      "Wired Business": true,
+      "Hacker News": true,
+      "ScienceDaily": true,
+      "BBC Science": true,
+      "NASA": true,
+      "BBC Health": true,
+      "ScienceDaily Health": true,
+      "New York Times Health": true,
+      "The Guardian Environment": true,
+      "New York Times Climate": true,
+      "BBC Entertainment": true,
+      "The Guardian Culture": true,
+      "New York Times Travel": true,
+      "BBC Sport": true,
+      "The Guardian Sport": true
+    },
+    "custom_feeds": [],
+    "articles_per_category": 3,
+    "summary_length": "standard",
+    "show_top_brief": true
+  },
+  "learning": {
+    "language_mode": "pure_english",
+    "english_level": "original",
+    "show_daily_expression": true
+  },
+  "filters": {
+    "watchlist": ["AI", "Taiwan", "Nvidia"],
+    "mute_keywords": ["Cyber Monday", "Black Friday", "gift guide"]
+  },
+  "appearance": {
+    "theme": "classic_slate",
+    "font_size": "14"
+  },
+  "ai": {
+    "enabled": true,
+    "provider": "gemini",
+    "fallback_to_rss": true
+  }
+}

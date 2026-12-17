@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Morning Dispatch — Manage Preferences</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --card-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --primary-fg: #ffffff;
+      --accent: #0f766e;
+      --accent-soft: #ecfdf5;
+      --danger: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --card-subtle: #1e293b;
+        --border: #263248;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #38bdf8;
+        --primary-fg: #082f49;
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.12);
+        --danger: #f87171;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-weight: 700; font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .status-pill {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 104px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .card-head p { margin: 3px 0 0 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--card-subtle); border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .grid-topics {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .topic-chip {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .topic-chip.active {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 4px; flex-shrink: 0; }
+    .topic-name { font-size: 12px; font-weight: 700; }
+    .topic-zh { font-size: 12px; color: var(--muted); }
+    .active-cat-card {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .active-cat-top {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .source-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px;
+    }
+    .src-pill {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--primary);
+      background: var(--accent-soft); color: var(--text);
+      cursor: pointer;
+    }
+    .src-pill.off {
+      border-color: var(--border); background: var(--card);
+      color: var(--muted); text-decoration: line-through; opacity: 0.7;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .opt-card {
+      text-align: left; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card-subtle);
+      color: var(--text); cursor: pointer;
+    }
+    .opt-card.active {
+      border-color: var(--primary); background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .opt-title { font-size: 13px; font-weight: 700; }
+    .opt-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .row-box {
+      padding: 12px 14px; border-radius: 11px;
+      background: var(--card-subtle); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="date"], select {
+      width: 100%; padding: 8px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 13px; font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.88; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-danger { color: var(--danger); border-color: var(--border); }
+    .toggle {
+      position: relative; width: 44px; height: 24px; border-radius: 999px;
+      background: var(--border); border: none; cursor: pointer; flex-shrink: 0;
+      transition: background 0.18s;
+    }
+    .toggle.on { background: var(--primary); }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 999px;
+      background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+      transition: transform 0.18s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+    .day-btn {
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-btn.on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .tag button {
+      border: none; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 14px; padding: 0; line-height: 1;
+    }
+    .flex-row { display: flex; gap: 8px; align-items: center; }
+    .flex-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .swatches { display: flex; gap: 5px; margin-bottom: 6px; }
+    .swatch { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
+    .action-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .action-bar-inner {
+      max-width: 920px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #loading-screen {
+      max-width: 920px; margin: 60px auto; text-align: center; color: var(--muted);
+    }
+    #toast {
+      position: fixed; top: 72px; right: 16px; z-index: 50;
+      padding: 11px 16px; border-radius: 11px;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+      font-size: 13px; font-weight: 600; max-width: 340px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-title">The Morning Dispatch</div>
+          <div id="header-sub" class="brand-sub">載入你的個人化設定中...</div>
+        </div>
+      </div>
+      <div id="trigger-pill" class="status-pill">排程連線中</div>
+    </div>
+  </header>
+
+  <div id="loading-screen">正在載入你的偏好設定...</div>
+
+  <main id="app" style="display:none;">
+    <!-- 1. TOPICS & SOURCES -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>1. 新聞主題（12 大範疇）、排序與外媒來源</h2>
+          <p>點選主題膠囊即可開關；下方可調整顯示順序（↑ ↓）與細部媒體來源。</p>
+        </div>
+        <span id="cat-count-badge" class="badge"></span>
+      </div>
+
+      <div class="label">點選切換想看的主題：</div>
+      <div id="topic-grid" class="grid-topics"></div>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="label">已啟用主題的顯示順序與外媒開關：</div>
+        <div id="active-cats"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="label">➕ 自訂新增 RSS 來源（選填）</div>
+        <div class="grid-3">
+          <input id="cf-name" type="text" placeholder="媒體名稱（例：The Economist）" />
+          <select id="cf-cat"></select>
+          <input id="cf-url" type="url" placeholder="RSS 網址（https://.../rss.xml）" />
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-sm" onclick="addCustomFeed()">加入自訂來源</button>
+        </div>
+        <div id="cf-list" class="tag-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. SUMMARY LENGTH & AI -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>2. 摘要長度、篇數與 AI 引擎</h2>
+          <p>調整每天的閱讀份量，並可選填免費 Gemini API Key 啟用智慧改寫與重點總覽。</p>
+        </div>
+        <span id="read-est-badge" class="badge"></span>
+      </div>
+
+      <div class="label">摘要詳細程度</div>
+      <div id="length-grid" class="grid-3"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="row-box" style="display:block;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span class="label" style="margin:0;">每個分類顯示篇數</span>
+            <strong id="articles-val" style="font-size:13px;"></strong>
+          </div>
+          <input id="articles-slider" type="range" min="1" max="6" value="3" oninput="onSlider(this.value)" />
+          <div style="display:flex; justify-content:space-between;" class="muted">
+            <span>1 篇（極速）</span><span>3 篇（推薦）</span><span>6 篇（深度）</span>
+          </div>
+        </div>
+
+        <div class="row-box">
+          <div style="flex:1; min-width:180px;">
+            <div class="label" style="margin:0;">頂部 30 秒重點總覽</div>
+            <div class="muted">Today at a Glance（啟用 AI 時升級為 Morning Executive Brief）</div>
+          </div>
+          <button id="tog-top-brief" type="button" class="toggle" onclick="togglePath('content','show_top_brief')"></button>
+        </div>
+      </div>
+
+      <div class="row-box" style="margin-top:12px; display:block;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="flex:1; min-width:220px;">
+            <div class="flex-wrap">
+              <strong style="font-size:13px;">✨ 免費 Gemini AI 增強（選填）</strong>
+              <span id="ai-badge" class="badge"></span>
+            </div>
+            <div class="muted" style="margin-top:3px;">
+              填入免費 Gemini API Key（可至 aistudio.google.com 免費申請）後，自動啟用 AI 長度改寫、Why it matters、單字解析、繁中對照與每日片語；未填時自動以純 RSS 正常寄信。
+            </div>
+          </div>
+          <button id="tog-ai" type="button" class="toggle" onclick="togglePath('ai','enabled')"></button>
+        </div>
+
+        <div id="ai-fields" class="grid-2" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div>
+            <label class="label">Gemini API Key（安全儲存於你的 Google 帳號）</label>
+            <div class="flex-row">
+              <input id="gemini-key-input" type="password" placeholder="貼上新的 AIzaSy... 金鑰（留空代表維持現狀）" />
+              <button id="btn-clear-key" type="button" class="btn btn-sm btn-danger" onclick="markClearKey()" style="display:none; flex-shrink:0;">清除金鑰</button>
+            </div>
+          </div>
+          <div>
+            <label class="label">AI 英文寫作難度 / 語氣</label>
+            <select id="sel-level" onchange="setPath('learning','english_level',this.value)">
+              <option value="original">Newsroom Original（外媒原味）</option>
+              <option value="b1_b2">Clear B1–B2（簡潔流暢、日常易讀）</option>
+              <option value="c1_exec">Executive C1（商務精煉、重點導向）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCHEDULE & DELIVERY -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>3. 寄送頻率、時間與收件人</h2>
+          <p>系統每 30 分鐘檢查一次你的設定，改完時間或暫停狀態不需修改程式碼即可生效。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="label">寄送頻率</div>
+          <div id="freq-row" class="flex-wrap" style="margin-bottom:10px;"></div>
+          <div class="muted" style="margin-bottom:6px;">每週寄送星期（可點選自訂）：</div>
+          <div id="days-row" class="flex-wrap"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="grid-2">
+            <div>
+              <label class="label">寄送時間</label>
+              <select id="sel-time" onchange="setPath('schedule','send_time',this.value)"></select>
+            </div>
+            <div>
+              <label class="label">時區</label>
+              <select id="sel-tz" onchange="setPath('schedule','timezone',this.value)">
+                <option value="Asia/Taipei">台北 (UTC+8)</option>
+                <option value="Asia/Tokyo">東京 (UTC+9)</option>
+                <option value="America/Los_Angeles">美西 (PT)</option>
+                <option value="America/New_York">美東 (ET)</option>
+                <option value="Europe/London">倫敦 (UK)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="label">收件人 Gmail（留空預設寄給自己，多人請用逗號分隔）</label>
+            <input id="inp-email" type="email" placeholder="you@gmail.com" oninput="config.recipient_email = this.value.trim()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="row-box">
+          <div style="flex:1; min-width:170px;">
+            <div class="label" style="margin:0;">☕ 週末深度閱讀模式</div>
+            <div class="muted">週六、週日自動切換為深度重點版（In-Depth）</div>
+          </div>
+          <button id="tog-weekend" type="button" class="toggle" onclick="togglePath('schedule','weekend_deep_dive')"></button>
+        </div>
+
+        <div class="row-box">
+          <div style="flex:1; min-width:170px;">
+            <div class="label" style="margin:0;">⏸️ 休假暫停寄送</div>
+            <div class="muted">可填自動恢復日期（留空則手動恢復）</div>
+          </div>
+          <div class="flex-row">
+            <input id="inp-pause-until" type="date" style="width:140px;" onchange="setPath('schedule','pause_until',this.value)" />
+            <button id="tog-pause" type="button" class="toggle" onclick="togglePath('schedule','paused')"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LANGUAGE & LEARNING -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>4. 語言格式與英文學習輔助</h2>
+          <p>純英文沉浸閱讀免填 AI Key 即可使用；「附單字」與「英中對照」搭配免費 Gemini API Key 效果最佳。</p>
+        </div>
+      </div>
+
+      <div id="lang-grid" class="grid-3"></div>
+
+      <div class="row-box" style="margin-top:12px;">
+        <div style="flex:1; min-width:200px;">
+          <div class="label" style="margin:0;">💬 信尾附「今日新聞道地片語」（Daily Newsroom Expression）</div>
+          <div class="muted">搭配 Gemini AI 時，每天從當日新聞抽出 1 個實用英文片語與例句</div>
+        </div>
+        <button id="tog-expr" type="button" class="toggle" onclick="togglePath('learning','show_daily_expression')"></button>
+      </div>
+    </section>
+
+    <!-- 5. FILTERS & APPEARANCE -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>5. 智慧關鍵字過濾與信件外觀</h2>
+          <p>必追關鍵字命中時會標註 ★ 並置頂；屏蔽詞則自動隱藏相關新聞。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="row-box" style="display:block;">
+          <div class="label">⭐ 特別關注關鍵字（Watchlist）</div>
+          <div class="flex-row">
+            <input id="inp-watch" type="text" placeholder="例：TSMC、AI、Fed..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag('watchlist','inp-watch');}" />
+            <button type="button" class="btn btn-sm" onclick="addTag('watchlist','inp-watch')">新增</button>
+          </div>
+          <div id="tags-watch" class="tag-list"></div>
+        </div>
+
+        <div class="row-box" style="display:block;">
+          <div class="label">🚫 屏蔽關鍵字（Mute）</div>
+          <div class="flex-row">
+            <input id="inp-mute" type="text" placeholder="例：Cyber Monday、crypto..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag('mute_keywords','inp-mute');}" />
+            <button type="button" class="btn btn-sm" onclick="addTag('mute_keywords','inp-mute')">新增</button>
+          </div>
+          <div id="tags-mute" class="tag-list"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="label">Email 視覺風格主題</div>
+        <div id="theme-grid" class="grid-4"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="label">內文字體大小</div>
+        <div id="font-row" class="flex-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="action-bar" class="action-bar" style="display:none;">
+    <div class="action-bar-inner">
+      <button id="btn-reset" type="button" class="btn btn-sm" onclick="onReset()">↺ 恢復預設</button>
+      <div class="flex-wrap">
+        <button id="btn-test" type="button" class="btn btn-accent" onclick="onSaveAndSendTest()">📨 儲存並立即寄送測試信</button>
+        <button id="btn-save" type="button" class="btn btn-primary" onclick="onSave()">💾 儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    var config = null;
+    var categoriesMeta = [];
+    var themes = {};
+    var geminiKeySet = false;
+    var clearGeminiKeyFlag = false;
+    var lastSentAt = "";
+    var triggerActive = false;
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function showToast(msg, ms) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.display = "none"; }, ms || 3500);
+    }
+
+    function setBusy(busy, label) {
+      document.getElementById("btn-save").disabled = busy;
+      document.getElementById("btn-test").disabled = busy;
+      document.getElementById("btn-reset").disabled = busy;
+      if (busy && label) showToast(label, 15000);
+    }
+
+    function getMeta(key) {
+      for (var i = 0; i < categoriesMeta.length; i++) {
+        if (categoriesMeta[i].key === key) return categoriesMeta[i];
+      }
+      return null;
+    }
+
+    function initSelectOptions() {
+      var cfCat = document.getElementById("cf-cat");
+      cfCat.innerHTML = categoriesMeta.map(function (c) {
+        return '<option value="' + esc(c.key) + '">歸類：' + esc(c.label) + '（' + esc(c.zhLabel) + '）</option>';
+      }).join("");
+
+      var selTime = document.getElementById("sel-time");
+      if (selTime.options.length === 0) {
+        for (var h = 6; h <= 23; h++) {
+          ["00", "30"].forEach(function (m) {
+            var v = (h < 10 ? "0" : "") + h + ":" + m;
+            var o = document.createElement("option");
+            o.value = v; o.textContent = v;
+            selTime.appendChild(o);
+          });
+        }
+      }
+    }
+
+    function render() {
+      // Header status
+      var enabledKeys = config.content.category_order.filter(function (k) { return !!config.content.enabled_categories[k]; });
+      var estStories = enabledKeys.length * Number(config.content.articles_per_category || 3);
+      var estMins = Math.max(2, Math.round(estStories * 0.25));
+      document.getElementById("header-sub").textContent =
+        (config.schedule.paused ? "⏸️ 休假暫停中" : "⏰ " + config.schedule.send_time + " (" + config.schedule.timezone + ")") +
+        (lastSentAt ? " · 上次寄送：" + lastSentAt : "");
+      document.getElementById("trigger-pill").textContent = triggerActive ? "✓ 自動排程運作中" : "按儲存即啟用排程";
+      document.getElementById("cat-count-badge").textContent = "已選 " + enabledKeys.length + " / " + categoriesMeta.length + " 個主題";
+      document.getElementById("read-est-badge").textContent = "約 " + estStories + " 篇 · ~" + estMins + " 分鐘";
+
+      // 1a. Topic chips
+      document.getElementById("topic-grid").innerHTML = categoriesMeta.map(function (c) {
+        var on = !!config.content.enabled_categories[c.key];
+        return '<button type="button" class="topic-chip' + (on ? ' active' : '') + '" onclick="toggleCat(\'' + c.key + '\')">' +
+          '<span class="dot" style="background:' + c.accent + '"></span>' +
+          '<div><div class="topic-name">' + (on ? '✓ ' : '') + esc(c.label) + '</div>' +
+          '<div class="topic-zh">' + esc(c.zhLabel) + '</div></div></button>';
+      }).join("");
+
+      // 1b. Active categories order & sources
+      var activeEl = document.getElementById("active-cats");
+      if (enabledKeys.length === 0) {
+        activeEl.innerHTML = '<div class="row-box muted">請先從上方點選至少 1 個主題。</div>';
+      } else {
+        activeEl.innerHTML = enabledKeys.map(function (key, idx) {
+          var m = getMeta(key);
+          if (!m) return "";
+          var srcHtml = m.sources.map(function (s) {
+            var on = config.content.enabled_sources[s] !== false;
+            return '<button type="button" class="src-pill' + (on ? '' : ' off') + '" onclick="toggleSrc(\'' + esc(s).replace(/'/g,"\\'") + '\')">' + (on ? '✓ ' : '') + esc(s) + '</button>';
+          }).join("");
+          return '<div class="active-cat-card">' +
+            '<div class="active-cat-top">' +
+            '<div class="flex-row"><strong class="muted">#' + (idx + 1) + '</strong><span class="dot" style="margin:0;background:' + m.accent + '"></span>' +
+            '<strong>' + esc(m.label) + '</strong><span class="muted">· ' + esc(m.zhLabel) + '</span></div>' +
+            '<div class="flex-row">' +
+            '<button type="button" class="btn btn-sm" ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveCat(\'' + key + '\',-1)">↑</button>' +
+            '<button type="button" class="btn btn-sm" ' + (idx === enabledKeys.length - 1 ? 'disabled' : '') + ' onclick="moveCat(\'' + key + '\',1)">↓</button>' +
+            '<button type="button" class="btn btn-sm" onclick="toggleCat(\'' + key + '\')">✕</button>' +
+            '</div></div>' +
+            '<div class="source-row"><span class="muted">來源：</span>' + srcHtml + '</div></div>';
+        }).join("");
+      }
+
+      // Custom feeds
+      document.getElementById("cf-list").innerHTML = (config.content.custom_feeds || []).map(function (cf, i) {
+        return '<span class="tag">' + esc(cf.name) + ' <span class="muted">(' + esc(cf.category) + ')</span>' +
+          '<button type="button" onclick="removeCustomFeed(' + i + ')">&times;</button></span>';
+      }).join("");
+
+      // 2. Summary length
+      var lengths = [
+        { k: "brief", t: "Ultra-Brief（一句話快讀）", d: "每篇精簡 1 句核心重點" },
+        { k: "standard", t: "Standard（標準 2–3 句）", d: "完整新聞導言，節奏最平衡" },
+        { k: "indepth", t: "In-Depth（深度 + Why it matters）", d: "詳細摘要加背景重點解析" }
+      ];
+      document.getElementById("length-grid").innerHTML = lengths.map(function (l) {
+        return '<button type="button" class="opt-card' + (config.content.summary_length === l.k ? ' active' : '') + '" onclick="setPath(\'content\',\'summary_length\',\'' + l.k + '\')">' +
+          '<div class="opt-title">' + l.t + '</div><div class="opt-desc">' + l.d + '</div></button>';
+      }).join("");
+
+      document.getElementById("articles-slider").value = config.content.articles_per_category;
+      document.getElementById("articles-val").textContent = config.content.articles_per_category + " 篇 / 分類";
+      setToggle("tog-top-brief", config.content.show_top_brief);
+      setToggle("tog-ai", config.ai.enabled);
+
+      var hasPendingKey = document.getElementById("gemini-key-input").value.trim().length > 0;
+      var effectiveKey = (!clearGeminiKeyFlag && geminiKeySet) || hasPendingKey;
+      document.getElementById("ai-badge").textContent = !config.ai.enabled
+        ? "已關閉（純 RSS）"
+        : (effectiveKey ? "✓ 已設定 Gemini Key" : "未填 Key · 自動純 RSS 模式");
+      document.getElementById("btn-clear-key").style.display = (geminiKeySet && !clearGeminiKeyFlag) ? "inline-flex" : "none";
+      document.getElementById("ai-fields").style.display = config.ai.enabled ? "grid" : "none";
+      document.getElementById("sel-level").value = config.learning.english_level;
+
+      // 3. Schedule
+      var freqs = [
+        { k: "daily", l: "每天 (Daily)" },
+        { k: "weekdays", l: "僅平日 (Mon–Fri)" },
+        { k: "custom", l: "自訂星期幾" }
+      ];
+      document.getElementById("freq-row").innerHTML = freqs.map(function (f) {
+        return '<button type="button" class="btn btn-sm' + (config.schedule.frequency === f.k ? ' btn-primary' : '') + '" onclick="setFreq(\'' + f.k + '\')">' + f.l + '</button>';
+      }).join("");
+
+      var dayNames = ["日", "一", "二", "三", "四", "五", "六"];
+      document.getElementById("days-row").innerHTML = dayNames.map(function (d, idx) {
+        var on = (config.schedule.days || []).indexOf(idx) !== -1;
+        return '<button type="button" class="day-btn' + (on ? ' on' : '') + '" onclick="toggleDay(' + idx + ')">' + d + '</button>';
+      }).join("");
+
+      document.getElementById("sel-time").value = config.schedule.send_time || "07:30";
+      document.getElementById("sel-tz").value = config.schedule.timezone || "Asia/Taipei";
+      document.getElementById("inp-email").value = config.recipient_email || "";
+      document.getElementById("inp-pause-until").value = config.schedule.pause_until || "";
+      setToggle("tog-weekend", config.schedule.weekend_deep_dive);
+      setToggle("tog-pause", config.schedule.paused);
+
+      // 4. Language & learning
+      var langs = [
+        { k: "pure_english", t: "Pure English（純英文）", d: "100% 沉浸式英文閱讀" },
+        { k: "english_vocab", t: "English + Vocabulary", d: "純英文＋每篇 2 個高頻新聞單字（需 AI Key）" },
+        { k: "bilingual", t: "Bilingual（英中對照）", d: "英文摘要＋繁體中文重點（需 AI Key）" }
+      ];
+      document.getElementById("lang-grid").innerHTML = langs.map(function (l) {
+        return '<button type="button" class="opt-card' + (config.learning.language_mode === l.k ? ' active' : '') + '" onclick="setPath(\'learning\',\'language_mode\',\'' + l.k + '\')">' +
+          '<div class="opt-title">' + l.t + '</div><div class="opt-desc">' + l.d + '</div></button>';
+      }).join("");
+      setToggle("tog-expr", config.learning.show_daily_expression);
+
+      // 5. Filters & themes
+      document.getElementById("tags-watch").innerHTML = (config.filters.watchlist || []).map(function (kw, i) {
+        return '<span class="tag">★ ' + esc(kw) + '<button type="button" onclick="removeTag(\'watchlist\',' + i + ')">&times;</button></span>';
+      }).join("");
+      document.getElementById("tags-mute").innerHTML = (config.filters.mute_keywords || []).map(function (kw, i) {
+        return '<span class="tag">✕ ' + esc(kw) + '<button type="button" onclick="removeTag(\'mute_keywords\',' + i + ')">&times;</button></span>';
+      }).join("");
+
+      document.getElementById("theme-grid").innerHTML = Object.keys(themes).map(function (k) {
+        var th = themes[k];
+        var active = config.appearance.theme === k;
+        return '<button type="button" class="opt-card' + (active ? ' active' : '') + '" onclick="setPath(\'appearance\',\'theme\',\'' + k + '\')">' +
+          '<div class="swatches">' + th.swatch.map(function (c) { return '<span class="swatch" style="background:' + c + '"></span>'; }).join("") + '</div>' +
+          '<div class="opt-title">' + esc(th.name) + '</div><div class="opt-desc">' + esc(th.desc) + '</div></button>';
+      }).join("");
+
+      document.getElementById("font-row").innerHTML = [
+        { v: "13", l: "精巧 13px" },
+        { v: "14", l: "標準 14px" },
+        { v: "16", l: "大字好讀 16px" }
+      ].map(function (f) {
+        return '<button type="button" class="btn btn-sm' + (String(config.appearance.font_size) === f.v ? ' btn-primary' : '') + '" onclick="setPath(\'appearance\',\'font_size\',\'' + f.v + '\')">' + f.l + '</button>';
+      }).join("");
+    }
+
+    function setToggle(id, on) {
+      var el = document.getElementById(id);
+      if (el) el.className = "toggle" + (on ? " on" : "");
+    }
+
+    function toggleCat(key) {
+      config.content.enabled_categories[key] = !config.content.enabled_categories[key];
+      render();
+    }
+
+    function moveCat(key, delta) {
+      var enabled = config.content.category_order.filter(function (k) { return !!config.content.enabled_categories[k]; });
+      var pos = enabled.indexOf(key);
+      var target = pos + delta;
+      if (pos < 0 || target < 0 || target >= enabled.length) return;
+      var other = enabled[target];
+      var arr = config.content.category_order;
+      var i = arr.indexOf(key);
+      var j = arr.indexOf(other);
+      arr[i] = other;
+      arr[j] = key;
+      render();
+    }
+
+    function toggleSrc(name) {
+      config.content.enabled_sources[name] = config.content.enabled_sources[name] === false ? true : false;
+      render();
+    }
+
+    function addCustomFeed() {
+      var name = document.getElementById("cf-name").value.trim();
+      var cat = document.getElementById("cf-cat").value;
+      var url = document.getElementById("cf-url").value.trim();
+      if (!name || !url || url.indexOf("http") !== 0) {
+        showToast("請輸入完整的來源名稱與 https:// 開頭的 RSS 網址");
+        return;
+      }
+      config.content.custom_feeds.push({ name: name, category: cat, url: url });
+      config.content.enabled_categories[cat] = true;
+      document.getElementById("cf-name").value = "";
+      document.getElementById("cf-url").value = "";
+      render();
+    }
+
+    function removeCustomFeed(idx) {
+      config.content.custom_feeds.splice(idx, 1);
+      render();
+    }
+
+    function onSlider(v) {
+      config.content.articles_per_category = parseInt(v, 10);
+      render();
+    }
+
+    function togglePath(sec, key) {
+      config[sec][key] = !config[sec][key];
+      render();
+    }
+
+    function setPath(sec, key, val) {
+      config[sec][key] = val;
+      render();
+    }
+
+    function setFreq(f) {
+      config.schedule.frequency = f;
+      if (f === "daily") config.schedule.days = [0, 1, 2, 3, 4, 5, 6];
+      if (f === "weekdays") config.schedule.days = [1, 2, 3, 4, 5];
+      render();
+    }
+
+    function toggleDay(d) {
+      var arr = config.schedule.days || [];
+      var idx = arr.indexOf(d);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(d);
+      arr.sort();
+      if (arr.length === 7) config.schedule.frequency = "daily";
+      else if (arr.length === 5 && arr.indexOf(0) === -1 && arr.indexOf(6) === -1) config.schedule.frequency = "weekdays";
+      else config.schedule.frequency = "custom";
+      render();
+    }
+
+    function addTag(field, inputId) {
+      var el = document.getElementById(inputId);
+      var v = el.value.trim();
+      if (!v) return;
+      var list = config.filters[field] || [];
+      if (list.every(function (x) { return x.toLowerCase() !== v.toLowerCase(); })) {
+        list.push(v);
+        config.filters[field] = list;
+      }
+      el.value = "";
+      render();
+    }
+
+    function removeTag(field, idx) {
+      config.filters[field].splice(idx, 1);
+      render();
+    }
+
+    function markClearKey() {
+      clearGeminiKeyFlag = true;
+      document.getElementById("gemini-key-input").value = "";
+      render();
+      showToast("已標記清除 Gemini Key，按「儲存設定」生效");
+    }
+
+    function onSave() {
+      var newKey = document.getElementById("gemini-key-input").value.trim();
+      setBusy(true, "正在儲存設定...");
+      google.script.run
+        .withSuccessHandler(function (res) {
+          config = res.config;
+          geminiKeySet = res.geminiKeySet;
+          triggerActive = res.triggerActive;
+          clearGeminiKeyFlag = false;
+          document.getElementById("gemini-key-input").value = "";
+          setBusy(false);
+          render();
+          showToast("✅ 設定已儲存！下次寄信將自動套用");
+        })
+        .withFailureHandler(function (err) {
+          setBusy(false);
+          showToast("❌ 儲存失敗：" + (err && err.message ? err.message : err), 6000);
+        })
+        .saveUserConfig(config, newKey, clearGeminiKeyFlag);
+    }
+
+    function onSaveAndSendTest() {
+      var newKey = document.getElementById("gemini-key-input").value.trim();
+      setBusy(true, "正在抓取最新英文新聞並寄送到你的 Gmail（約 5–15 秒）...");
+      google.script.run
+        .withSuccessHandler(function (res) {
+          setBusy(false);
+          if (res && res.ok) {
+            lastSentAt = res.sentAt || lastSentAt;
+            if (newKey) geminiKeySet = true;
+            if (clearGeminiKeyFlag) geminiKeySet = false;
+            clearGeminiKeyFlag = false;
+            triggerActive = true;
+            document.getElementById("gemini-key-input").value = "";
+            render();
+            showToast("📨 已寄出 " + res.totalStories + " 篇新聞到 " + res.recipient + (res.usedAi ? "（Gemini AI 增強）" : "（純 RSS 模式）") + "！", 6000);
+          } else {
+            showToast("⚠️ " + (res && res.error ? res.error : "寄送失敗"), 6000);
+          }
+        })
+        .withFailureHandler(function (err) {
+          setBusy(false);
+          showToast("❌ 寄送錯誤：" + (err && err.message ? err.message : err), 6000);
+        })
+        .sendTestDigestNow(config, newKey, clearGeminiKeyFlag);
+    }
+
+    function onReset() {
+      if (!confirm("確定要將所有偏好設定恢復為預設值嗎？（Gemini API Key 會保留）")) return;
+      setBusy(true, "正在恢復預設值...");
+      google.script.run
+        .withSuccessHandler(function (payload) {
+          applyPayload(payload);
+          setBusy(false);
+          showToast("↺ 已恢復預設設定");
+        })
+        .withFailureHandler(function (err) {
+          setBusy(false);
+          showToast("❌ 重設失敗：" + err);
+        })
+        .resetUserConfig();
+    }
+
+    function applyPayload(payload) {
+      config = payload.config;
+      categoriesMeta = payload.categoriesMeta || [];
+      themes = payload.themes || {};
+      geminiKeySet = !!payload.geminiKeySet;
+      lastSentAt = payload.lastSentAt || "";
+      triggerActive = !!payload.triggerActive;
+      initSelectOptions();
+      render();
+      document.getElementById("loading-screen").style.display = "none";
+      document.getElementById("app").style.display = "flex";
+      document.getElementById("action-bar").style.display = "block";
+    }
+
+    // Boot
+    google.script.run
+      .withSuccessHandler(applyPayload)
+      .withFailureHandler(function (err) {
+        document.getElementById("loading-screen").textContent = "載入設定失敗：" + (err && err.message ? err.message : err);
+      })
+      .getInitialPayload();
+  </script>
+</body>
+</html>
