@@ -341,12 +341,16 @@ def load_config() -> dict:
 
 
 def should_send_now(config: dict) -> tuple[bool, str, dict]:
-    """Evaluate schedule rules in config.json for hourly/half-hourly cron runs."""
+    """Evaluate schedule rules in config.json with a 4-hour catch-up window and daily sent marker."""
     sched = config.get("schedule", {})
     tz_name = sched.get("timezone", "Asia/Taipei") or "Asia/Taipei"
     tz = ZoneInfo(tz_name)
     now_local = dt.datetime.now(tz)
     today_str = now_local.strftime("%Y-%m-%d")
+
+    marker_file = REPO_DIR / ".sent_marker" / "sent.txt"
+    if marker_file.exists():
+        return False, f"Already sent today ({today_str})", config
 
     if sched.get("paused"):
         pause_until = (sched.get("pause_until") or "").strip()
@@ -368,9 +372,9 @@ def should_send_now(config: dict) -> tuple[bool, str, dict]:
     target_min = target_h * 60 + target_m
     now_min = now_local.hour * 60 + now_local.minute
 
-    # Cron runs at :00 and :30; allow a 29-minute window starting at target_min
-    if not (target_min <= now_min < target_min + 30):
-        return False, f"Current local time {now_local.strftime('%H:%M')} outside window [{send_time}, +30m)", config
+    # Allow a 4-hour catch-up window in case GitHub Actions cron is delayed
+    if not (target_min <= now_min < target_min + 240):
+        return False, f"Current local time {now_local.strftime('%H:%M')} outside window [{send_time}, +4h)", config
 
     effective = json.loads(json.dumps(config))
     if sched.get("weekend_deep_dive") and js_day in (0, 6):
@@ -1058,17 +1062,23 @@ def main() -> int:
     parser.add_argument("--preview", help="Write rendered HTML preview to file")
     parser.add_argument("--send", action="store_true", help="Send email via SMTP")
     parser.add_argument("--check-schedule", action="store_true", help="Only send if current time matches config.json schedule")
+    parser.add_argument("--print-date-key", action="store_true", help="Print local YYYY-MM-DD date key and exit")
     args = parser.parse_args()
 
     config = load_config()
+    tz_name = config.get("schedule", {}).get("timezone", "Asia/Taipei") or "Asia/Taipei"
+    now_local = dt.datetime.now(ZoneInfo(tz_name))
+
+    if args.print_date_key:
+        print(now_local.strftime("%Y-%m-%d"))
+        return 0
+
     if args.check_schedule:
         ok, reason, config = should_send_now(config)
         print(f"[schedule] {reason}")
         if not ok:
             return 0
 
-    tz_name = config.get("schedule", {}).get("timezone", "Asia/Taipei") or "Asia/Taipei"
-    now_local = dt.datetime.now(ZoneInfo(tz_name))
     settings_url = os.getenv("SETTINGS_URL", "https://lin922830.github.io/daily-english-news/").strip()
 
     sections = collect_digest(config)
@@ -1088,6 +1098,13 @@ def main() -> int:
 
     if args.send:
         send_email(subject, html_body, text_body)
+        marker_dir = REPO_DIR / ".sent_marker"
+        marker_dir.mkdir(exist_ok=True)
+        (marker_dir / "sent.txt").write_text(now_local.isoformat(), encoding="utf-8")
+        gh_out = os.getenv("GITHUB_OUTPUT", "").strip()
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as f:
+                f.write("sent=true\n")
     elif not args.preview:
         print(text_body)
 

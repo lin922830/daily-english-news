@@ -2,8 +2,8 @@ name: Daily English News Digest
 
 on:
   schedule:
-    # Check every 30 minutes and send only when config.json schedule matches
-    - cron: "0,30 * * * *"
+    # Run once an hour at :30 (with a 4-hour catch-up window + daily sent marker in digest.py)
+    - cron: "30 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -18,7 +18,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Compute local date key
+        id: meta
+        run: echo "date_key=$(python3 digest.py --print-date-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore daily sent marker
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .sent_marker
+          key: morning-dispatch-${{ steps.meta.outputs.date_key }}
+
       - name: Fetch news and send Gmail digest
+        id: run_digest
         env:
           SMTP_HOST: smtp.gmail.com
           SMTP_PORT: "465"
@@ -33,3 +45,10 @@ jobs:
           else
             python3 digest.py --send
           fi
+
+      - name: Save daily sent marker
+        if: github.event_name == 'schedule' && steps.run_digest.outputs.sent == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .sent_marker
+          key: morning-dispatch-${{ steps.meta.outputs.date_key }}
