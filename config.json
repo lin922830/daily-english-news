@@ -37,7 +37,7 @@
       "asia": false,
       "tech": true,
       "business": true,
-      "markets": false,
+      "markets": true,
       "startups": false,
       "science": false,
       "health": false,
@@ -101,7 +101,7 @@
     ]
   },
   "appearance": {
-    "theme": "classic_slate",
+    "theme": "warm_paper",
     "font_size": "14"
   },
   "ai": {
