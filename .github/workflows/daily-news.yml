@@ -2,8 +2,9 @@ name: Daily English News Digest
 
 on:
   schedule:
-    # Run once an hour at :30 (with a 4-hour catch-up window + daily sent marker in digest.py)
-    - cron: "30 * * * *"
+    # Primary 07:30 Asia/Taipei (23:30 UTC) + catch-up / custom-time slots
+    - cron: "30 23 * * *"
+    - cron: "30 0,1,2,4,6,8,12,14 * * *"
   workflow_dispatch:
 
 jobs:

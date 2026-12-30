@@ -372,9 +372,9 @@ def should_send_now(config: dict) -> tuple[bool, str, dict]:
     target_min = target_h * 60 + target_m
     now_min = now_local.hour * 60 + now_local.minute
 
-    # Allow a 4-hour catch-up window in case GitHub Actions cron is delayed
-    if not (target_min <= now_min < target_min + 240):
-        return False, f"Current local time {now_local.strftime('%H:%M')} outside window [{send_time}, +4h)", config
+    # Send on the first run at or after target_min (daily .sent_marker prevents duplicates)
+    if now_min < target_min:
+        return False, f"Current local time {now_local.strftime('%H:%M')} is before {send_time}", config
 
     effective = json.loads(json.dumps(config))
     if sched.get("weekend_deep_dive") and js_day in (0, 6):
